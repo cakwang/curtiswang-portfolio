@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blending Mode Sandbox</title>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400..700&family=Roboto:wght@100..900&display=swap" rel="stylesheet">
+  <style>
+    /* Demo palette; independent of the site's style.css */
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#fbfaf7, #111113);
+      --card: light-dark(#ffffff, #17171a);
+      --ink: light-dark(#141414, #eeede8);
+      --mute: light-dark(#5c5b56, #a4a39d);
+      --line: light-dark(#dcd9d1, #2d2d31);
+      --acc: #ff5a36;
+    }
+
+    * { box-sizing: border-box; min-width: 0; }
+
+    html, body { height: 100%; }
+
+    /* Compact layout: controls, then the canvas, then a strip of overlap colors */
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font: 14px/1.45 "Roboto", system-ui, sans-serif;
+      display: grid;
+      grid-template: "controls" auto "stage" minmax(0, 1fr) "mixes" auto / minmax(0, 1fr);
+    }
+
+    .panel { display: contents; }
+
+    .controls {
+      grid-area: controls;
+      display: flex;
+      gap: 8px;
+      padding: 8px 12px;
+    }
+
+    select, button {
+      min-height: 44px;
+      padding: 0 14px;
+      border: 1.5px solid var(--line);
+      border-radius: 999px;
+      background: var(--card);
+      color: inherit;
+      font: 500 15px "Roboto", system-ui, sans-serif;
+      cursor: pointer;
+    }
+
+    select {
+      flex: 1;
+      font-size: 16px; /* smaller text makes iOS zoom in on focus */
+      text-overflow: ellipsis;
+    }
+
+    select:hover, button:hover { border-color: var(--ink); }
+
+    :focus-visible {
+      outline: 3px solid var(--acc);
+      outline-offset: 2px;
+    }
+
+    #info { min-width: 44px; }
+    #info[aria-expanded="true"] { background: var(--ink); color: var(--bg); }
+
+    /* Compact: opened with the "?" button and laid over the top of the canvas */
+    #description {
+      grid-area: stage;
+      align-self: start;
+      z-index: 1;
+      display: none;
+      max-height: 100%;
+      margin: 0;
+      padding: 10px 14px;
+      overflow-y: auto;
+      background: var(--card);
+      border-block: 1px solid var(--line);
+    }
+
+    .show-info #description { display: block; }
+
+    .stage {
+      grid-area: stage;
+      position: relative;
+      overflow: hidden;
+    }
+
+    canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    canvas.can-grab { cursor: grab; }
+    canvas.dragging { cursor: grabbing; }
+
+    /* One per circle, for keyboard use only. The canvas handles mouse and touch. */
+    .handle {
+      position: absolute;
+      min-height: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: none;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    .handle:focus-visible {
+      outline: 3px solid #fff;
+      outline-offset: -3px;
+      box-shadow: 0 0 0 3px #000, inset 0 0 0 5px #000;
+    }
+
+    #mixes {
+      grid-area: mixes;
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      margin: 0;
+      padding: 8px 12px;
+      list-style: none;
+    }
+
+    #mixes li {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .swatch {
+      flex: none;
+      width: 13px;
+      height: 13px;
+      border: 1px solid var(--mute);
+      border-radius: 50%;
+    }
+
+    .swatch + .swatch { margin-left: -8px; }
+
+    .swatch.result {
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+    }
+
+    .hidden-text {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    @media (max-width: 599.98px) {
+      .mix-name {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+    }
+
+    /* Roomy layout: everything in a side panel, with the canvas filling the rest */
+    @media (min-width: 640px) and (min-height: 400px) {
+      body { grid-template: "panel stage" minmax(0, 1fr) / 264px minmax(0, 1fr); }
+
+      .panel {
+        grid-area: panel;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        padding: 16px;
+        overflow-y: auto;
+        border-right: 1px solid var(--line);
+      }
+
+      .controls { flex-direction: column; padding: 0; }
+      select { flex: none; }
+      #info { display: none; }
+
+      #description, .show-info #description {
+        display: block;
+        flex: none;
+        max-height: none;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--mute);
+      }
+
+      #mixes { flex-direction: column; justify-content: flex-start; padding: 0; }
+      .swatch { width: 20px; height: 20px; }
+      .swatch + .swatch { margin-left: -10px; }
+      .swatch.result { width: 28px; height: 28px; margin-right: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="panel">
+    <div class="controls">
+      <select id="mode" aria-label="Blending mode"></select>
+      <button id="info" type="button" aria-label="About this mode" aria-expanded="false" aria-controls="description">?</button>
+      <button id="reset" type="button">Reset</button>
+    </div>
+    <p id="description" aria-live="polite"></p>
+    <ul id="mixes" aria-label="Overlap colors"></ul>
+  </div>
+
+  <div class="stage" id="stage">
+    <canvas id="canvas" aria-hidden="true"></canvas>
+    <span class="hidden-text" id="hint">Use the arrow keys to move. Hold Shift for bigger steps.</span>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

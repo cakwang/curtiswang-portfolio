@@ -6,14 +6,55 @@
 /* ===== VARIABLES ===== */
 :root {
     --color-accent: #3c00ff;
+    --color-accent-tint: #e8e2ff; /* listing entries on hover */
     --color-text: #333;
+    --color-title: #111; /* entry titles in listings */
     --color-text-muted: #666;
     --color-text-subtle: #999;
     --color-bg: #fcfcfc;
-    --color-border: #e6e6e6;
+    --color-border: #dcdcdc;
+    --color-empty: #f6f6f6; /* behind the hatch lines, to set empty areas apart from content */
     --color-hover-bg: #dcf6f1;
-    --sidebar-width: 285px;
+    --font-display: 'Space Mono', monospace;
+    --site-width: 1440px;
+    --sidebar-width: 260px;
+    --row: 132px; /* header row: the logo cell and page header share one line */
+    --gutter: 32px; /* padding on all four sides of every cell */
+    /* Column widths. Rounded to whole pixels below, so lines in different rows meet exactly. */
+    --half: 50%;
+    --listing-col: calc(100% / 3); /* ideas list and build cards */
+    --meta-col: max(28%, 240px); /* project details */
+    --about-col: 36%;
+    --color-tick: #333;
     --transition: 0.3s ease;
+}
+
+@media (max-width: 1024px) {
+    :root {
+        --gutter: 24px;
+        --listing-col: var(--half);
+    }
+}
+
+@media (max-width: 768px) {
+    :root {
+        --gutter: 20px;
+        --listing-col: 100%;
+    }
+}
+
+@supports (width: round(down, 50%, 1px)) {
+    :root {
+        --half: round(down, 50%, 1px);
+        --meta-col: max(round(down, 28%, 1px), 240px);
+        --about-col: round(down, 36%, 1px);
+    }
+
+    @media (min-width: 1025px) {
+        :root {
+            --listing-col: round(down, 100% / 3, 1px);
+        }
+    }
 }
 
 /* ===== BASE STYLES ===== */
@@ -26,11 +67,152 @@
 }
 
 h1 {
-    font-family: 'Instrument Serif', serif;
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.03em;
 }
 
 body {
+    max-width: var(--site-width);
+    margin: 0 auto;
     background-color: var(--color-bg);
+}
+
+/* Frame the site once the viewport is wider than it */
+@media (min-width: 1441px) {
+    /* Keeps the frame from shifting between pages with and without a scrollbar */
+    html {
+        scrollbar-gutter: stable;
+    }
+
+    body {
+        min-height: 100vh;
+        border: solid var(--color-border);
+        border-width: 0 1px;
+        border-right-color: var(--color-panel, var(--color-border));
+    }
+
+    /* Auto margins can leave the frame on a half pixel, which blurs or doubles its lines */
+    @supports (width: round(down, 50%, 1px)) {
+        body {
+            margin-left: max(0px, round(down, (100% - var(--site-width)) / 2, 1px));
+        }
+    }
+}
+
+/* ===== DRAFTING GRID ===== */
+/* 45-degree hatch, as a repeating 12px tile.
+   Keep the tile a multiple of 4px: it then lands on whole pixels at 125%, 150%, and 175% display
+   scaling. A plain repeating-linear-gradient drifts off the pixel grid and shows bands. */
+.navbar-content::after,
+.ideas-layout,
+.journal-grid,
+.profile-visual,
+.placeholder-page {
+    --hatch-line: var(--color-border);
+    --hatch: linear-gradient(135deg,
+            var(--hatch-line), transparent 1px calc(50% - 1px),
+            var(--hatch-line) 50%, transparent calc(50% + 1px) calc(100% - 1px),
+            var(--hatch-line)) 0 0 / 12px 12px var(--color-empty);
+    background: var(--hatch);
+}
+
+/* Column dividers are always the last pixel of the left cell, and row lines the last pixel of the row above. */
+
+/* Cross marks where a column divider meets a full-width line, except next to images. Set on the element whose top edge is that
+   line; --cross-x is the divider's position. Each arm is a border sharing an edge with the line under it,
+   so both round to the same pixel at any zoom. */
+@media (min-width: 769px) {
+    .project-sections-col,
+    .profile-section,
+    .ideas-viewer {
+        position: relative;
+    }
+
+    .project-sections-col::before,
+    .project-sections-col::after,
+    .profile-section::before,
+    .profile-section::after,
+    .ideas-viewer::before,
+    .ideas-viewer::after {
+        content: '';
+        position: absolute;
+        z-index: 1;
+        border: 0 solid var(--color-tick);
+        pointer-events: none;
+    }
+
+    /* Vertical arm */
+    .project-sections-col::before,
+    .profile-section::before,
+    .ideas-viewer::before {
+        top: -5px;
+        right: calc(100% - var(--cross-x, 0px));
+        height: 9px;
+        border-right-width: 1px;
+    }
+
+    /* Horizontal arm */
+    .project-sections-col::after,
+    .profile-section::after,
+    .ideas-viewer::after {
+        bottom: 100%;
+        left: calc(var(--cross-x, 0px) - 5px);
+        width: 9px;
+        border-bottom-width: 1px;
+    }
+
+    .profile-section {
+        --cross-x: var(--about-col);
+    }
+}
+
+/* Hairline edge, so pale photos still read as a shape */
+.profile-image {
+    box-shadow: 0 0 0 1px var(--color-border);
+}
+
+/* Trim the space above capitals and below the last line, so the padding looks equal on every side.
+   Browsers without text-box support show a few extra pixels there. */
+.listing-date,
+.listing-intro p,
+.project-info h1,
+.project-intro h1,
+.profile-blurb .tagline,
+.ideas-entry h1,
+.project-meta-item:first-child .project-meta-value,
+.project-sections-col > p:first-child {
+    text-box: trim-start cap alphabetic;
+}
+
+.project-sections-col > :last-child,
+.profile-blurb > :last-child,
+.skills-section > :last-child {
+    margin-bottom: 0;
+}
+
+/* ===== BUTTONS ===== */
+.resume-btn,
+.surprise-btn {
+    display: inline-block;
+    padding: 12px 22px;
+    border: 1px solid var(--color-text);
+    border-radius: 9999px;
+    background-color: var(--color-text);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 500;
+    text-align: center;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color var(--transition), border-color var(--transition);
+}
+
+.resume-btn:hover,
+.surprise-btn:hover {
+    border-color: var(--color-accent);
+    background-color: var(--color-accent);
 }
 
 /* ===== NAVBAR STYLES ===== */
@@ -38,17 +220,28 @@ body {
     width: var(--sidebar-width);
     height: 100%;
     background-color: var(--color-bg);
-    border-right: 1px solid var(--color-border);
     position: fixed;
     top: 0;
-    left: 0;
+    /* No "left" here: it stays at the left edge of the centered body, not the viewport */
     display: flex;
     flex-direction: column;
     justify-content: space-between;
 }
 
+/* The line between navbar and content. Drawn on top, so navbar cells can run the full width under it. */
+.navbar::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 0 auto;
+    border-right: 1px solid var(--color-panel, var(--color-border));
+    pointer-events: none;
+}
+
 .navbar-content {
-    padding: 36px;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
     color: var(--color-text-muted);
 }
 
@@ -64,13 +257,17 @@ body {
 }
 
 .portfolio-logo {
-    margin-bottom: 36px;
-    text-align: center;
+    display: flex;
+    align-items: center;
+    height: var(--row);
+    padding: 0 36px;
+    border-bottom: 1px solid var(--color-border);
 }
 
 .portfolio-logo img {
-    max-width: 100%;
-    height: auto;
+    display: block;
+    width: auto;
+    height: 88px;
 }
 
 .portfolio-logo a {
@@ -90,14 +287,92 @@ body {
 }
 
 .navbar-content h2 {
-    margin-bottom: 18px;
-    font-family: 'Instrument Serif', serif;
-    font-size: 42px;
-    font-weight: 400;
+    border-bottom: 1px solid var(--color-border);
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 700;
 }
 
 .navbar-content h2 a {
+    display: block;
+    padding: 14px 36px;
     font-family: inherit;
+    font-weight: inherit;
+    transition: color var(--transition), background-color var(--transition);
+}
+
+/* The whole cell fills, including the current page's */
+.navbar-content h2 a:hover,
+.navbar-content h2 a:focus-visible {
+    background-color: var(--color-accent);
+    color: #fff;
+}
+
+.navbar-content a[aria-current] {
+    color: var(--color-accent);
+}
+
+/* Active tab: one dark line runs around the content area and its navbar item.
+   The item covers the navbar's line, leaving the outline open where the two meet. */
+@media (min-width: 769px) {
+    body:has(.navbar [aria-current]) {
+        --color-panel: var(--color-text-muted);
+        --color-tick: var(--color-panel); /* ticks sit on the outline, so they share its color */
+    }
+
+    .navbar-content a[aria-current] {
+        position: relative;
+        z-index: 1;
+        margin: -1px 0;
+        padding-left: 35px; /* 36px minus the border, so labels stay aligned */
+        border: 1px solid var(--color-panel);
+        border-right: none; /* its background hides the line here */
+        background-color: var(--color-bg);
+    }
+
+    .main-content {
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        min-height: 100vh;
+        overflow: clip; /* photo edges stop at the outline */
+    }
+
+    /* Column dividers always reach the bottom of the page */
+    .project-body,
+    .about-row,
+    .ideas-layout,
+    .journal-grid {
+        flex: 1 0 auto;
+    }
+
+    .about-row {
+        display: grid;
+    }
+
+    /* Drawn on top, so it takes no space and the grid lines stay aligned */
+    body:has(.navbar [aria-current]) .main-content::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        border: 1px solid var(--color-panel);
+        border-left: none;
+        pointer-events: none;
+    }
+}
+
+/* Here the frame's own right border is the outline's right side */
+@media (min-width: 1441px) {
+    body:has(.navbar [aria-current]) .main-content::after {
+        border-right: none;
+    }
+}
+
+/* Hatched filler between the links and the footer */
+.navbar-content::after {
+    content: '';
+    flex: 1;
 }
 
 /* Footer styles */
@@ -118,14 +393,18 @@ body {
 
 /* Page header */
 .header {
-    padding: 24px 42px;
+    display: flex;
+    align-items: center;
+    min-height: var(--row);
+    padding: 16px var(--gutter);
     border-bottom: 1px solid var(--color-border);
 }
 
 .header h1,
 .content-header h1 {
-    font-size: 64px;
-    color: var(--color-text);
+    font-size: 44px;
+    line-height: 1.2;
+    color: var(--color-accent);
 }
 
 
@@ -138,51 +417,49 @@ body {
 
 /* Project listing rows */
 .project-content {
-    margin: 48px 12%;
-    height: auto;
-    text-decoration: none;
+    display: grid;
+    grid-template-columns: var(--half) 1fr;
+    min-height: 340px;
+    border-bottom: 1px solid var(--color-border);
     color: inherit;
-    display: flex;
-    background-color: #fff;
-    border: 1px solid #e6e6e6;
-    border-radius: 8px;
-    overflow: hidden;
-    box-shadow: 0 0 0 rgba(60, 0, 255, 0);
-    transition: border-color 0.3s ease, box-shadow 0.3s ease;
-}
-
-.project-content:hover {
-    border-color: #3c00ff;
-    box-shadow: 0 16px 40px rgba(60, 0, 255, 0.12);
+    text-decoration: none;
+    transition: background-color var(--transition);
 }
 
 .project-image {
-    width: 40%;
-    max-width: 640px;
-    flex-shrink: 0;
-    min-height: 300px;
+    order: 1;
+    position: relative;
 }
 
+/* Out of flow, so a tall image can't stretch the row */
 .project-image img {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    display: block;
 }
 
 .project-info {
-    flex: 1;
-    padding: 40px;
     display: flex;
     flex-direction: column;
-    justify-content: flex-start;
+    padding: var(--gutter);
+    border-right: 1px solid var(--color-border);
 }
 
 .project-info h1 {
-    font-size: 36px;
-    line-height: 1.05;
+    font-size: 28px;
+    line-height: 1.25;
     margin-bottom: 20px;
-    color: var(--color-text);
+    color: var(--color-title);
+    transition: color var(--transition);
+    letter-spacing: -0.05em;
+}
+
+@media (max-width: 1024px) {
+    .project-info h1 {
+        font-size: 24px;
+    }
 }
 
 .project-info>p {
@@ -195,16 +472,21 @@ body {
 .project-tag-container {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 6px;
+}
+
+.project-info .project-tag-container {
+    margin-top: auto;
 }
 
 .project-tag {
     background-color: var(--color-border);
     color: var(--color-text-muted);
-    padding: 5px 15px;
+    padding: 3.5px 9px;
     border-radius: 20px;
-    font-size: 14px;
+    font-size: 10px;
     font-weight: 500;
+    line-height: 15px;
 }
 
 .content-row .content-body h2 {
@@ -264,16 +546,15 @@ body {
 
 /* ===== IDEAS ENTRY STYLES ===== */
 .ideas-entry {
-    padding: 60px;
+    padding: 32px; /* matches --gutter on the page around the reader */
     max-width: 85%;
 }
 
 .ideas-entry h1 {
-    font-size: 42px;
-    font-weight: 400;
+    font-size: 30px;
     margin-bottom: 24px;
-    line-height: 1.1;
-    color: var(--color-text);
+    line-height: 1.25;
+    color: var(--color-accent);
 }
 
 .ideas-entry h2 {
@@ -375,39 +656,31 @@ body {
 /* ===== ABOUT PAGE STYLES ===== */
 .profile-section {
     display: flex;
-    align-items: flex-start;
-    gap: 60px;
-    margin-bottom: 30px;
-    padding: 48px 12%;
+    align-items: stretch;
 }
 
 .profile-left-column {
-    flex: 1;
-    max-width: 320px;
+    flex: 0 0 var(--about-col);
+    padding: 0 var(--gutter) var(--gutter);
+    border-right: 1px solid var(--color-border);
+}
+
+.profile-visual {
+    margin: 0 calc(-1 * var(--gutter)) var(--gutter);
+    border-bottom: 1px solid var(--color-border);
 }
 
 .profile-image {
+    display: block;
     width: 100%;
     aspect-ratio: 1 / 1;
     object-fit: cover;
     border-radius: 50%;
-    margin-bottom: 24px;
-    display: block;
 }
 
 .resume-btn {
     display: block;
-    width: 100%;
-    padding: 12px;
-    background-color: rgba(60, 0, 255, 0.04);
-    color: var(--color-accent);
-    border: 1px solid var(--color-accent);
-    text-decoration: none !important;
-    text-align: center;
-    border-radius: 6px;
-    font-weight: 600;
-    margin-bottom: 40px;
-    transition: none !important;
+    margin-bottom: 32px;
 }
 
 .skills-section {
@@ -428,18 +701,19 @@ body {
 .skills-tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 6px;
     margin-bottom: 32px;
 }
 
 .skill-tag {
     background-color: var(--color-border);
     color: var(--color-text-muted);
-    padding: 5px 15px;
+    padding: 3.5px 9px;
     border-radius: 20px;
-    font-size: 14px;
+    font-size: 10px;
     font-weight: 500;
     transition: background-color var(--transition), color var(--transition);
+    line-height: 15px;
 }
 
 .skill-tag:hover {
@@ -447,16 +721,20 @@ body {
     color: #fff;
 }
 
+/* Margin, not padding: the tl;dr script expands to this element's offsetWidth */
 .profile-blurb {
-    flex: 2.5;
     display: flex;
+    flex: 1;
     flex-direction: column;
+    min-width: 0;
+    margin: var(--gutter);
 }
 
 .profile-blurb p.tagline {
-    font-family: 'Instrument Serif', serif;
-    font-size: 36px;
-    line-height: 1.2;
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.4;
     margin-top: 0;
     margin-bottom: 24px;
     color: var(--color-accent);
@@ -477,87 +755,16 @@ body {
     margin: 30px 0;
 }
 
-.ideas-page-wrapper {
-    display: flex;
-    flex-direction: column;
-    height: 100vh;
-}
-
-/* ===== IDEAS FILTER ===== */
-.ideas-filter {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    padding-bottom: 48px;
-    margin-bottom: 48px;
-    border-bottom: 1px solid var(--color-border);
-    margin-left: -40px;
-    margin-right: -40px;
-    padding-left: 40px;
-    padding-right: 40px;
-}
-
-.ideas-filter-tag {
-    padding: 5px 14px;
-    border-radius: 20px;
-    font-size: 13px;
-    font-weight: 500;
-    cursor: pointer;
-    border: 1.5px solid var(--color-accent);
-    background-color: var(--color-accent);
-    color: white;
-    transition: background-color var(--transition), color var(--transition);
-    user-select: none;
-}
-
-.ideas-filter-tag.inactive {
-    background-color: transparent;
-    color: var(--color-accent);
-}
-
-.ideas-filter-controls {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 6px;
-    width: 100%;
-    margin-top: 4px;
-}
-
-.ideas-filter-control {
-    font-size: 12px;
-    color: var(--color-text-muted);
-    cursor: pointer;
-    user-select: none;
-    text-decoration: underline;
-    transition: color var(--transition);
-}
-
-.ideas-filter-control:hover {
-    color: var(--color-accent);
-}
-
-.ideas-filter-sep {
-    font-size: 12px;
-    color: var(--color-text-muted);
-    user-select: none;
-}
-
-.ideas-toc .hidden {
-    display: none;
-}
-
 .ideas-entry .ideas-post-tag {
     display: inline-block;
-    padding: 3px 12px;
+    padding: 3.5px 9px;
     border-radius: 20px;
-    font-size: 12px;
+    font-size: 10px;
     font-weight: 500;
     background-color: var(--color-border);
     color: var(--color-text-muted);
     margin-bottom: 24px;
-    line-height: 1.6;
+    line-height: 15px;
 }
 
 .ideas-post-tags {
@@ -571,150 +778,184 @@ body {
     margin-bottom: 0;
 }
 
-/* ===== IDEAS TWO-PANE LAYOUT ===== */
-.ideas-layout {
-    display: flex;
-    flex: 1;
-    overflow: hidden;
+/* ===== LISTING PAGES (Ideas and Build) ===== */
+.listing-intro {
+    padding: var(--gutter);
+    border-bottom: 1px solid var(--color-border);
 }
 
-.ideas-toc {
-    width: 420px;
-    flex-shrink: 0;
-    overflow-y: auto;
-    padding: 48px 40px;
-    border-right: 1px solid var(--color-border);
-}
-
-.ideas-toc h1 {
-    font-size: 32px;
-    font-weight: 400;
-    margin-bottom: 30px;
-    color: var(--color-text);
-}
-
-.ideas-toc .toc-year {
-    font-family: 'Instrument Serif', sans-serif;
-    font-size: 18px;
-    font-weight: 600;
-    color: var(--color-text-subtle);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    margin-top: 48px;
-    margin-bottom: 24px;
-}
-
-.ideas-toc .toc-year:first-of-type {
-    margin-top: 0;
-}
-
-.ideas-toc ul {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    padding-left: 16px;
-}
-
-.ideas-toc li {
-    margin-bottom: 18px;
-}
-
-.ideas-toc a {
-    font-family: 'Inter', serif;
+.listing-intro p {
+    max-width: 65%;
     font-size: 16px;
+    line-height: 1.6;
+    color: var(--color-text-muted);
+}
+
+.listing-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 20px;
+}
+
+.listing-filters button {
+    padding: 3px 10px;
+    border: 1px solid var(--color-accent);
+    border-radius: 20px;
+    background-color: transparent;
+    color: var(--color-accent);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color var(--transition), color var(--transition);
+    line-height: 18px;
+}
+
+.listing-filters button[aria-pressed="true"] {
+    background-color: var(--color-accent);
+    color: #fff;
+}
+
+/* Entry text, shared by the ideas list and the build cards */
+.listing-entries a {
     color: var(--color-text-muted);
     text-decoration: none;
-    transition: color var(--transition);
-    line-height: 1.4;
-    display: block;
-    padding-left: 20px;
-    text-indent: -20px;
+    transition: background-color var(--transition);
 }
 
-.ideas-toc a:hover {
+.listing-entries h2 {
+    margin-bottom: 10px;
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--color-title);
+    transition: color var(--transition);
+    letter-spacing: -0.05em;
+}
+
+.listing-entries a[aria-current] h2 {
     color: var(--color-accent);
 }
 
-.ideas-viewer {
-    flex: 1;
-    overflow-y: hidden;
+.listing-entries .listing-date {
+    margin-bottom: 8px;
+    font-size: 13px;
+    line-height: 1.5;
 }
 
-.ideas-viewer iframe {
-    width: 100%;
-    height: 100%;
-    border: none;
+/* ===== IDEAS LIST AND READER ===== */
+.ideas-layout {
+    display: grid;
+    grid-template-columns: var(--listing-col) 1fr;
+}
+
+.ideas-list {
+    border-right: 1px solid var(--color-border);
+    list-style: none;
+}
+
+.ideas-list a {
     display: block;
+    padding: var(--gutter);
+    border-bottom: 1px solid var(--color-border);
+    background-color: var(--color-bg);
+}
+
+.ideas-list h2 {
+    margin-bottom: 16px;
+}
+
+.ideas-list a[aria-current] {
+    background-color: #fff;
+    box-shadow: inset 3px 0 var(--color-accent);
+}
+
+/* ===== LISTING HOVER ===== */
+/* Projects, ideas, and build cards: the text cell gets a pale tint, a step quieter than the navbar's
+   solid fill; images stay as they are.
+   Only for devices that can hover, or an entry would stay filled after a tap. */
+.project-content p,
+.listing-entries p {
+    transition: background-color var(--transition), color var(--transition);
+}
+
+@media (hover: hover) {
+    :is(.project-content, .listing-entries a):is(:hover, :focus-visible) {
+        background-color: var(--color-accent-tint);
+    }
+
+    :is(.project-content, .listing-entries a):is(:hover, :focus-visible) :is(h1, h2) {
+        color: var(--color-accent);
+    }
+
+    :is(.project-content, .listing-entries a):is(:hover, :focus-visible) p {
+        color: var(--color-text);
+    }
+
+    :is(.project-content, .listing-entries a):is(:hover, :focus-visible) .project-tag {
+        background-color: #fff;
+    }
+}
+
+.ideas-back {
+    display: none;
+}
+
+/* The page scrolls the list; the reader stays in view beside it */
+.ideas-viewer iframe {
+    position: sticky;
+    top: 0;
+    display: block;
+    width: 100%;
+    height: max(100vh - 300px, 420px); /* fits under the header and intro until a post is opened */
+    border: none;
+}
+
+.ideas-viewer.is-open iframe {
+    height: 100vh;
 }
 
 /* ===== PROJECT DETAIL PAGE STYLES ===== */
 
 .project-hero {
-    position: relative;
-    margin: 0;
-    height: 400px;
-    overflow: hidden;
-    border-radius: 0;
-}
-
-.project-hero::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(to bottom, transparent 42%, rgba(0, 0, 0, 0.70) 100%);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-    -webkit-mask-image: linear-gradient(to bottom, transparent 38%, black 70%);
-    mask-image: linear-gradient(to bottom, transparent 38%, black 70%);
-    pointer-events: none;
-    z-index: 1;
+    display: grid;
+    grid-template-columns: var(--half) 1fr;
+    height: 420px;
+    border-bottom: 1px solid var(--color-border);
 }
 
 .project-hero img {
+    grid-area: 1 / 2;
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    min-height: 0;
     display: block;
+    object-fit: cover;
 }
 
 .project-intro {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    padding: 28px 36px;
-    z-index: 2;
-}
-
-.project-intro p {
-    font-size: 20px;
-    line-height: 1.5;
-    color: white;
-    margin: 0;
+    grid-area: 1 / 1;
+    padding: var(--gutter);
+    border-right: 1px solid var(--color-border);
+    background-color: var(--color-bg);
 }
 
 .project-intro h1 {
-    font-size: 64px;
-    font-family: 'Instrument Serif', serif;
-    font-weight: 400;
-    color: white;
-    margin: 0;
-    line-height: 1.15;
+    font-size: 32px;
+    line-height: 1.25;
+    color: var(--color-accent);
 }
 
 .project-body {
     display: flex;
-    align-items: flex-start;
-    gap: 60px;
-    padding: 48px 12%;
+    align-items: stretch;
 }
 
 .project-meta-col {
-    flex: 1;
-    max-width: 260px;
-    flex-shrink: 0;
-    position: sticky;
-    top: 48px;
+    flex: 0 0 var(--meta-col);
+    padding: var(--gutter);
+    border-right: 1px solid var(--color-border);
 }
 
 .project-meta-item {
@@ -734,7 +975,7 @@ body {
 }
 
 .project-meta-client .project-meta-value {
-    font-size: 24px;
+    font-size: 20px;
     font-weight: 600;
 }
 
@@ -755,15 +996,17 @@ body {
 }
 
 .project-sections-col {
-    flex: 2.5;
+    flex: 1;
+    min-width: 0;
+    padding: var(--gutter);
     color: var(--color-text-muted);
     line-height: 1.6;
 }
 
 .project-sections-col h2 {
-    font-family: 'Instrument Serif', serif;
-    font-size: 36px;
-    font-weight: 400;
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 700;
     margin-top: 40px;
     margin-bottom: 14px;
     color: var(--color-accent);
@@ -894,6 +1137,7 @@ body {
 
     /* === Navbar: off-canvas drawer === */
     .navbar {
+        left: 0;
         width: 280px;
         transform: translateX(-100%);
         z-index: 900;
@@ -913,34 +1157,30 @@ body {
 
     /* === Page header === */
     .header {
+        min-height: 0;
         padding: 16px 20px;
     }
 
     .header h1,
     .content-header h1 {
-        font-size: 42px;
+        font-size: 30px;
     }
 
     /* === Project listing === */
     .project-content {
-        flex-direction: column;
-        height: auto;
-        margin: 20px 5%;
+        grid-template-columns: 1fr;
+        min-height: 0;
     }
 
     .project-image {
-        width: 100%;
-        max-width: 100%;
-        height: 200px;
+        order: 0;
+        height: 220px;
+        border-bottom: 1px solid var(--color-border);
     }
 
     .project-info {
-        padding: 24px;
-        width: 100%;
-    }
-
-    .project-info h1 {
-        font-size: 24px;
+        gap: 0;
+        border-right: none;
     }
 
     /* === Content body (About) === */
@@ -950,109 +1190,109 @@ body {
 
     .profile-section {
         flex-direction: column;
-        gap: 32px;
-        padding: 32px 20px;
     }
 
     .profile-left-column {
-        max-width: 100%;
-        width: 100%;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
+        padding: 0 var(--gutter) var(--gutter);
+        border-right: none;
+        border-bottom: 1px solid var(--color-border);
     }
 
     .profile-image {
-        max-width: 180px;
-        margin: 0 auto 24px;
+        width: 260px;
+        margin: 0 auto;
     }
 
-    .resume-btn {
-        max-width: 280px;
+    .profile-visual {
+        margin: 0 calc(-1 * var(--gutter)) var(--gutter);
+    }
+
+    .profile-blurb {
+        margin: var(--gutter);
     }
 
     .profile-blurb p.tagline {
-        font-size: 26px;
+        font-size: 20px;
     }
 
     /* === Project detail === */
     .project-hero {
-        height: 240px;
+        grid-template: 240px auto / 1fr;
+        height: auto;
+    }
+
+    .project-hero img {
+        grid-area: 1 / 1;
+    }
+
+    .project-intro {
+        grid-area: 2 / 1;
+        border-top: 1px solid var(--color-border);
+        border-right: none;
     }
 
     .project-intro h1 {
-        font-size: 32px;
-    }
-
-    .project-intro p {
-        font-size: 16px;
+        font-size: 22px;
     }
 
     .project-body {
         flex-direction: column;
-        padding: 32px 20px;
-        gap: 24px;
     }
 
     .project-meta-col {
-        max-width: 100%;
-        position: static;
         display: flex;
+        flex: none;
         flex-wrap: wrap;
         gap: 8px 24px;
-        padding-bottom: 20px;
+        border-right: none;
         border-bottom: 1px solid var(--color-border);
     }
+
 
     .project-meta-col .project-meta-item+.project-meta-item {
         margin-top: 0;
     }
 
-    /* === Ideas two-pane → stacked column === */
-    .ideas-page-wrapper {
-        height: calc(100dvh - 54px);
-        min-height: unset;
-        overflow: hidden;
-    }
-
+    /* === Ideas and Build listings === */
     .ideas-layout {
-        flex-direction: column;
-        flex: 1;
-        min-height: 0;
-        overflow: hidden;
+        grid-template-columns: 1fr;
     }
 
-    .ideas-toc {
-        width: 100%;
-        height: max(calc(50dvh - 138px), 80px);
-        flex-shrink: 0;
-        overflow-y: auto;
-        border-right: none;
-        border-bottom: 1px solid var(--color-border);
-        padding: 24px 20px;
+
+    .listing-intro p {
+        max-width: none;
     }
+
+    .ideas-list {
+        scroll-margin-top: 54px;
+        border-right: none;
+    }
+
 
     .ideas-viewer {
-        flex: 1;
-        overflow: hidden;
+        scroll-margin-top: 54px;
     }
 
-    /* === Ideas entry (rendered inside ideas iframe) === */
-    .ideas-entry {
-        padding: 32px 20px;
-        max-width: 100%;
+    .ideas-viewer.is-open .ideas-back {
+        display: block;
+        height: 44px;
+        padding: 0 20px;
+        border-bottom: 1px solid var(--color-border);
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 44px;
+        color: var(--color-accent);
+        text-decoration: none;
     }
 
-    .ideas-entry h1 {
-        font-size: 28px;
+    .ideas-viewer.is-open iframe {
+        position: static;
+        height: calc(100dvh - 98px); /* minus the mobile header and back link */
     }
 
-    /* === Ideas filter === */
-    .ideas-filter {
-        margin-left: 0;
-        margin-right: 0;
-        padding-left: 0;
-        padding-right: 0;
+    /* Keeps comparison tables within the screen without breaking words */
+    .project-sections-col table {
+        font-size: 14px;
     }
 
     /* === Gallery rows (project pages) === */
@@ -1061,32 +1301,49 @@ body {
     }
 }
 
+/* Essays sit in the reader iframe, so this measures the reader's width, not the window's */
+@media (max-width: 560px) {
+    .ideas-entry {
+        padding: 20px;
+        max-width: 100%;
+    }
+
+    .ideas-entry h1 {
+        font-size: 22px;
+    }
+}
+
 /* ===== TL;DR COMPONENT (About page) ===== */
 .tldr-wrapper {
     display: inline-block;
     align-self: flex-start;
-    background-color: #f2f2f2;
-    border: 1px solid #b0b0b0;
-    border-radius: 16px;
+    background-color: transparent;
+    border: 1px solid var(--color-accent);
+    border-radius: 13px /* half its collapsed height: a pill when closed, a soft box when open */;
     overflow: hidden;
     margin: 0 0 24px;
     cursor: pointer;
-    color: var(--color-text-muted);
+    color: var(--color-accent);
 }
 
 .tldr-header {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 6px 14px;
-    font-size: 13px;
+    gap: 6px;
+    padding: 3px 10px;
+    font-size: 12px;
     font-weight: 500;
     user-select: none;
+    line-height: 18px;
+}
+
+.tldr-header span {
+    font-weight: inherit;
 }
 
 .tldr-body {
     display: none;
-    padding: 12px 16px;
+    padding: 8px 10px 12px;
 }
 
 .tldr-body p {
@@ -1104,7 +1361,7 @@ body {
 /* ===== PROJECT DETAIL STYLES ===== */
 .tldr-box {
     background-color: #f2f2f2;
-    border: 1px solid #b0b0b0;
+    border: 1px solid var(--color-border);
     border-radius: 12px;
     padding: 20px 28px 24px;
     margin: 0 0 32px;
@@ -1208,11 +1465,11 @@ body {
     display: flex;
     flex-direction: column;
     align-items: center;
-    max-width: 88vw;
+    max-width: min(88vw, calc(var(--site-width) - 180px));
 }
 
 .lb-img {
-    max-width: 88vw;
+    max-width: min(88vw, calc(var(--site-width) - 180px));
     max-height: 80vh;
     object-fit: contain;
     border-radius: 4px;
@@ -1252,17 +1509,17 @@ body {
 }
 
 #lb-prev {
-    left: 20px;
+    left: max(20px, calc(50% - var(--site-width) / 2 + 20px));
 }
 
 #lb-next {
-    right: 20px;
+    right: max(20px, calc(50% - var(--site-width) / 2 + 20px));
 }
 
 .lb-close {
     position: fixed;
     top: 20px;
-    right: 20px;
+    right: max(20px, calc(50% - var(--site-width) / 2 + 20px));
     background: none;
     border: none;
     color: #fff;
@@ -1275,9 +1532,21 @@ body {
 
 /* ===== IDEAS PLACEHOLDER PAGE ===== */
 .placeholder-content {
-    margin-top: 28vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 24px;
+    border: 1px solid var(--color-border);
+    border-radius: 9999px;
+    background-color: var(--color-bg);
     text-align: center;
     color: var(--color-text-subtle);
+}
+
+.placeholder-content .surprise-btn {
+    white-space: normal; /* the reading pane can be narrower than the button text */
 }
 
 .placeholder-content p {
@@ -1287,9 +1556,9 @@ body {
 }
 
 .placeholder-content h2 {
-    font-family: 'Instrument Serif', serif;
-    font-size: 36px;
-    font-weight: 400;
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 700;
     color: var(--color-text);
     margin-top: 0;
     margin-bottom: 32px;
@@ -1297,8 +1566,8 @@ body {
 
 .randomizer-row {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: center;
     gap: 12px;
 }
 
@@ -1306,14 +1575,77 @@ body {
     margin: 0;
 }
 
-.surprise-btn {
-    display: inline-block;
-    padding: 8px 20px;
-    font-family: 'Inter', sans-serif;
+
+/* ===== BUILD (pages/devjournal*) ===== */
+.journal-grid {
+    display: grid;
+    grid-template-columns: var(--listing-col) var(--listing-col) 1fr;
+    align-content: start;
+    margin-right: -1px; /* the last column's border falls under the frame line */
+}
+
+/* Subgrid: cards in a row share one image height and one text height, so their text lines up */
+.journal-card {
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    border: solid var(--color-border);
+    border-width: 0 1px 1px 0;
+    background-color: var(--color-bg);
+}
+
+@media (max-width: 1024px) {
+    .journal-grid {
+        grid-template-columns: var(--listing-col) 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .journal-grid {
+        grid-template-columns: 1fr;
+        margin-right: 0;
+    }
+
+    .journal-card {
+        border-right: none;
+    }
+}
+
+.journal-card[hidden] {
+    display: none;
+}
+
+.journal-card img {
+    display: block;
+    width: 100%;
+    min-height: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+}
+
+.journal-card-info {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: var(--gutter);
+}
+
+.journal-card-info > p:not(.listing-date) {
+    margin-bottom: 16px;
     font-size: 14px;
-    color: var(--color-accent);
-    border: 1.5px solid var(--color-accent);
-    border-radius: 4px;
-    background: transparent;
-    cursor: pointer;
+    line-height: 1.5;
+}
+
+.journal-card-info .project-tag-container {
+    margin-top: auto;
+}
+
+/* Live demo at the top of each journal detail page */
+.journal-demo {
+    display: block;
+    width: 100%;
+    height: calc(100vh - 240px);
+    min-height: 420px;
+    border: none;
+    border-bottom: 1px solid var(--color-border);
 }

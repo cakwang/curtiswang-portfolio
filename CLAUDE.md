@@ -13,14 +13,14 @@ To preview the site during development:
 2. Navigate between pages using the sidebar links — they will change the browser URL without requiring a server
 3. Reload the browser after editing HTML or CSS to see changes
 
-All dependencies are loaded from CDN (GSAP, Font Awesome), so there is nothing to install or build. For the **Ideas iframe**, opening individual essay pages (`pages/ideas/*.html`) directly in the browser will work, but to test the full two-pane layout and tag filtering, open `pages/ideas.html` and use the TOC on the left.
+All dependencies are loaded from CDN (GSAP, Font Awesome), so there is nothing to install or build. For the **Ideas iframe**, opening individual essay pages (`pages/ideas/*.html`) directly in the browser will work, but to test the full two-pane layout and tag filtering, open `pages/ideas.html` and use the list on the left.
 
 ## Quick Start & Testing
 
 **To preview a page:**
 - **From the root:** Open `index.html` directly in your browser (drag-and-drop into browser tab, or use `File > Open File`)
 - **From subdirectories:** Open `pages/about.html`, `pages/projects.html`, etc. directly in the browser
-- **For Ideas section:** Open `pages/ideas.html` to test the two-pane layout and tag filtering. Click TOC items to load essays in the right pane.
+- **For Ideas section:** Open `pages/ideas.html` to test the two-pane layout and tag filtering. Click list entries to load essays in the right pane.
 
 **If you need a local HTTP server** (e.g., to test CORS or for consistency): Run `python -m http.server 8000` (Python 3) or `npx http-server` (Node.js), then visit `http://localhost:8000`. This is optional — direct file opening works fine.
 
@@ -30,29 +30,41 @@ All dependencies are loaded from CDN (GSAP, Font Awesome), so there is nothing t
 
 ## Architecture
 
-**Individual Page Navigation:** The site consists of individual HTML pages. The fixed 285px left sidebar (navbar) is duplicated across all top-level pages. There is no iframe shell; navigating between pages changes the browser URL.
+**Individual Page Navigation:** The site consists of individual HTML pages. All pages are capped at 1440px (`--site-width`): `body` is centered, with left and right borders once the viewport is wider. The fixed 260px left sidebar (navbar) deliberately has no `left` value on desktop, so it sits at the edge of that frame; do not add `left: 0` or size page content in `vw`. It is duplicated across all top-level pages. There is no iframe shell; navigating between pages changes the browser URL.
 
-**Ideas section:** `pages/ideas.html` renders a two-pane layout — a left TOC with filterable tag pills and a right `<iframe name="ideas-frame">` that loads individual essay pages. Tag filtering hides/shows `<li>` elements and their parent `<ul>` wrappers via a `.hidden` CSS class; year headings always remain visible regardless of filter state. A `sessionStorage` handshake lets `index.html` pre-load a specific essay: the recent-entry card click sets `sessionStorage.setItem('ideas-load', path)` and `ideas.html` reads and clears it on load. The placeholder page (`pages/ideas/placeholder.html`) has a randomizer button that navigates the iframe itself via `window.location.href` (not `window.parent`) to avoid cross-origin restrictions with `file://` protocol.
+**Navbar order and labels:** Selected Work (`pages/projects.html`), Think Journal (`pages/ideas.html`), Build Journal (`pages/devjournal.html`), About (`pages/about.html`). File, folder, and class names predate these labels and were kept so URLs stay stable; in this document "Ideas" means the Think Journal and "Build" means the Build Journal. The Think Journal holds informal, idea-first notes; formal writing and publications do not belong there.
+
+**Drafting-grid layout:** pages are flush cells divided by 1px `--color-border` lines, not floating cards. The logo cell and `.header` are both `--row` tall, so one line runs across the full frame. Main patterns, all in `style.css`: 45° diagonal hatch (grouped rule; marks empty space), cross marks where a column divider meets a full-width line (`::before`/`::after` grouped rule, so those elements have no free pseudo-elements; desktop only, never touching an image), and 50/50 text and image splits. Work images are rectangular and always fill their cell (`object-fit: cover`), even if that crops them; only the About portrait is round. Column widths come from `--half`, `--listing-col`, `--meta-col`, and `--about-col`, which round to whole pixels; a column divider is always the `border-right` of the left cell and a row line the `border-bottom` of the row above, so lines meet exactly. Do not use `1fr 1fr` or raw percentages for new columns. Use `--gutter` for cell padding on all four sides, with no per-cell exceptions; it shrinks at 1024px and 768px. The current navbar link is marked with `aria-current` in each page's HTML; on desktop that also draws a dark outline (`--color-panel`) joining the navbar item to the content area.
+
+**Listing pages (Ideas and Build):** both use the same structure: `.header`, then `.listing-intro` (one short paragraph, max 65% wide, with the filters in a row beneath), then `.listing-entries`. Entry dates, titles, and tag pills share styles, and `scripts/listing-filter.js` runs the single-select filter on both. `--listing-col` (1/3, then 1/2 at 1024px, then full width at 768px) sizes the ideas list and the build cards. Change shared parts in one place; only the entries differ (ideas rows vs. thumbnail cards).
+
+**Ideas reader:** `pages/ideas.html` shows the list beside an `<iframe name="ideas-frame">` that loads essay pages. The page scrolls the list while the iframe is sticky. Opening a post adds `.is-open` to `.ideas-viewer` (full-height reader) and `aria-current` to its list link. On mobile the reader sits below the list, and opening a post scrolls to it. A `sessionStorage` handshake lets `index.html` pre-load an essay: the latest-post click sets `ideas-load` and `ideas.html` reads and clears it. The placeholder page (`pages/ideas/placeholder.html`) has a random button that navigates the iframe itself and reports its pick to the parent with `postMessage`; do not read `window.parent` or the iframe's location directly, as `file://` treats them as cross-origin.
 
 **Page types:**
-- `index.html` — landing page with signature draw → iris-open → typewriter animation
+- `index.html` — landing page: one full photo (`.hero`) with the greeting and typewriter on top; the latest post is a tilted sheet peeking over the bottom edge that rises and scales up on hover or focus (CSS transition; the link itself stays still as the hover area, and `fitCard()` in `index.html` measures how far it peeks and how large it can get); signature draw → iris-open → typewriter animation
 - `pages/about.html` — bio, skills, resume download; contains a tl;dr component
 - `pages/ideas.html` — ideas two-pane viewer
 - `pages/projects.html` — project listing grid
 - `pages/software.html`, `pages/creative.html` — additional section pages
 - `pages/ideas/*.html` — individual essay pages (loaded inside the ideas iframe)
 - `pages/projects/*.html` — project detail pages; each contains a tl;dr component
+- `pages/devjournal.html` — Build listing: card grid with a single-select category filter
+- `pages/devjournal/*.html` — journal detail pages; each embeds its demo in an `<iframe class="journal-demo">`
+- `pages/devjournal/<slug>/index.html` — the demos themselves; standalone pages that do not use `style.css` or the navbar
+
+**Build vs. Selected Work:** Build holds quick self-study prototypes (microinteractions, UI experiments, generative art). Selected Work holds curated professional work. Keep the two separate, even though journal entries may also be called "projects".
 
 **CSS files:**
 - `style.css` — master stylesheet for all pages; defines `:root` CSS custom properties (see design tokens below)
-- `pages/landing-style.css` — typewriter animation and hero styles; used only by `index.html`
+- `pages/landing-style.css` — landing hero, typewriter, latest-post sheet, and intro styles; used only by `index.html`
 - `pages/project-style.css` — orphaned; not linked in any HTML file (safe to reference as a design reference but not active)
 
 **JavaScript:**
 - Most JS is inline `<script>` in each HTML file
 - `scripts/project-animations.js` — external file; loaded by `pages/projects.html` via GSAP for hover lift/border-pop animations on project cards
-- `scripts/mobile-menu.js` — external file; loaded by all top-level pages and all five project detail pages. Wires the hamburger button to slide the `.navbar` in/out as an off-canvas drawer on mobile. Ideas essay pages (inside the iframe) do **not** load it.
-- `index.html` animation sequence: GSAP timeline drives signature stroke-dashoffset drawing → iris SVG mask expansion → navbar slide-in → typewriter start
+- `scripts/listing-filter.js` — external file; category filter for `pages/ideas.html` and `pages/devjournal.html`
+- `scripts/mobile-menu.js` — external file; loaded by all top-level pages, all five project detail pages, and all Build detail pages. Wires the hamburger button to slide the `.navbar` in/out as an off-canvas drawer on mobile. Ideas essay pages (inside the iframe) do **not** load it.
+- `index.html` animation sequence: GSAP timeline drives signature stroke-dashoffset drawing → iris SVG mask expansion (a white copy of the signature is revealed by the same circle) → signature flies off → navbar slides in over the photo → typewriter start. The photo is the background of `.main-content` and runs under the navbar and mobile header, so the iris reveals it edge to edge
 
 **Mobile navigation boilerplate:** Every page that loads `mobile-menu.js` must also include this HTML at the top of `<body>`:
 ```html
@@ -76,10 +88,9 @@ Adjust the `href` and `src` paths for pages in subdirectories (e.g. `../index.ht
 
 ### Adding a New Ideas Post
 1. Create a new HTML file in `pages/ideas/` following the naming convention `YYYY-MM-DD_slug.html` (e.g., `2026-07-06_my-essay.html`). Use the template from [Ideas Essay Structure](#ideas-essay-structure) below.
-2. Add an entry to the TOC in `pages/ideas.html`:
-   - Find the `<ul>` in `.ideas-toc`
-   - Add a new `<li data-tag="TagName"><a href="ideas/2026-07-06_my-essay.html" target="ideas-frame">Your Title</a></li>`
-   - Use space-separated tags if the essay applies to multiple categories (e.g., `data-tag="Learning Business"`)
+2. Add an entry to the list in `pages/ideas.html`:
+   - Copy an existing `<li>` in `.ideas-list`, placing it newest first, and update the link, date, title, and tag pills
+   - Set `data-tag` to matching `data-filter` values, separated by `|` if there are several (e.g., `data-tag="Learning|Business"`)
 3. Add the filename (without path) to the `posts` array in `pages/ideas/placeholder.html` for the randomizer button.
 4. If the essay includes images, create a subfolder `pages/ideas/2026-07-06_my-essay/` and place images there.
 
@@ -89,8 +100,13 @@ Adjust the `href` and `src` paths for pages in subdirectories (e.g. `../index.ht
 3. Add a link in `pages/projects.html` in the main `<main>` content area (inside a `<div class="content-row">`).
 4. Adjust the `href` and `src` paths to be relative to the `pages/` directory (see [File Paths & Navbar Synchronization](#file-paths--navbar-synchronization) below).
 
+### Adding a New Build Entry
+1. Put the demo in `pages/devjournal/<slug>/` (kebab-case) with an `index.html` entry point and a 4:3 `thumbnail.svg` or `thumbnail.jpg`. An SVG thumbnail must be self-contained; it cannot reference other image files.
+2. Copy an existing detail page (e.g., `pages/devjournal/dvd-logo.html`) to `pages/devjournal/<slug>.html`, then update the title, iframe `src`, date, tag, full-screen link, and description.
+3. Add a `.journal-card` to `pages/devjournal.html`, newest first. Its `data-tag` must match a `data-filter` button; add a button for a new category.
+
 ### Updating Navigation Links
-**⚠️ Important:** The navbar is duplicated across all top-level pages (`index.html`, `pages/about.html`, `pages/ideas.html`, `pages/projects.html`, `pages/software.html`, `pages/creative.html`) and all five project detail pages. When updating navbar content or styling, **changes must be made to all occurrences** or they will be inconsistent.
+**⚠️ Important:** The navbar is duplicated across all top-level pages (`index.html`, `pages/about.html`, `pages/ideas.html`, `pages/projects.html`, `pages/devjournal.html`, `pages/software.html`, `pages/creative.html`), all five project detail pages, and all Build detail pages (`pages/devjournal/*.html`). When updating navbar content or styling, **changes must be made to all occurrences** or they will be inconsistent.
 
 Future enhancement: Consider consolidating this into a shared include or component if this becomes a maintenance burden.
 
@@ -119,7 +135,7 @@ Future enhancement: Consider consolidating this into a shared include or compone
 <script src="../../scripts/mobile-menu.js">      <!-- Go up two levels -->
 <img src="../../assets/logo.png">               <!-- Go up two levels -->
 <img src="./what-works/image.png">              <!-- Images stay in project subfolder -->
-<a href="../projects.html">Projects</a>         <!-- Go up one level to pages/ -->
+<a href="../projects.html">Selected Work</a>         <!-- Go up one level to pages/ -->
 <a href="../../index.html">Home</a>             <!-- Go up two levels to root -->
 ```
 
@@ -176,13 +192,20 @@ All project detail pages use a **static, non-interactive tl;dr box** positioned 
 | Token | Value |
 |---|---|
 | `--color-accent` | `#3c00ff` |
+| `--color-accent-tint` | `#e8e2ff` (listing entries on hover) |
 | `--color-text` | `#333` |
+| `--color-title` | `#111` (entry titles in listings) |
 | `--color-text-muted` | `#666` |
 | `--color-bg` | `#fcfcfc` |
-| `--color-border` | `#e6e6e6` |
+| `--color-border` | `#dcdcdc` |
+| `--color-empty` | `#f6f6f6` (behind hatch lines) |
+| `--row` | `132px` |
+| `--gutter` | `32px` (24px at 1024px, 20px at 768px) |
 | `--transition` | `0.3s ease` |
-| Sidebar width | `285px` |
-| Base fonts | Inter (weights 100–900) + Instrument Serif (Google Fonts) |
+| `--site-width` | `1440px` |
+| `--font-display` | `'Space Mono', monospace` |
+| Sidebar width | `260px` |
+| Base fonts | Inter (weights 100–900) + Space Mono for headings, always bold (700) except the two static lines on the landing photo, which use 400 (Google Fonts) |
 | Responsive breakpoint | `768px` |
 
 ## Responsive Design & Testing
@@ -193,7 +216,7 @@ The site is designed to work at any viewport size, with a key responsive breakpo
 - Navbar becomes an off-canvas drawer (wired by `scripts/mobile-menu.js`)
 - Hamburger menu appears in `mobile-header` at the top
 - Main content stacks vertically
-- The Ideas section's two-pane layout changes to a single pane on narrow screens
+- On the Ideas page, the reader moves below the list
 
 **To test mobile views:**
 1. Open a page in your browser and press `F12` (or `Cmd+Option+I` on Mac) to open DevTools
@@ -226,12 +249,13 @@ When pushing changes, verify that:
 
 ## Style Conventions
 
-- Spacing: 40px padding is the base unit used throughout
+- Spacing: cells are padded with `--gutter`
 - Hover transitions: `0.3s ease` (via `--transition`) on all interactive elements
 - Links use `var(--color-accent)` and `text-decoration: none`; underline appears on hover
+- Page titles use `--color-accent` (white on the landing photo); entry titles in listings use `--color-title` with `-0.05em` letter spacing, and turn accent on hover or when open. On hover, navbar links fill with `--color-accent` and turn white; listing entries (projects, ideas, build cards) are a step quieter, with a `--color-accent-tint` background
 - Heading hierarchy in navbar: `h2` for nav links
 - Placeholder images use `assets/placeholder-16-9.jpg`
-- Tags/pills (project tags, skill tags, filter tags, tl;dr button) use `background-color: var(--color-border)` with `border-radius: 20px`
+- Tags (project, skill, and essay tags) are small gray pills: `10px` text, `3.5px 9px` padding, `var(--color-border)` background. Filters and the About tl;dr button are outlined accent pills: `12px` text, `3px 10px` padding. Tags are the filter design scaled down. Keep both small so they stay secondary to titles
 
 ## Ideas Essay Structure
 
@@ -259,4 +283,5 @@ All styles are in `style.css` under `.ideas-entry`. The `h2` renders as a date l
 - Ideas files follow `YYYY-MM-DD_slug.html` naming under `pages/ideas/`
 - Image subfolders for an essay go at `pages/ideas/YYYY-MM-DD_slug/` (see `2024-02-19_2x2/` for example)
 - Project detail pages live in `pages/projects/`
-- When adding a new ideas post, also add it to: the TOC in `pages/ideas.html` (with correct `data-tag`) and the `posts` array in `pages/ideas/placeholder.html` (filename only, no path prefix)
+- Build detail pages live in `pages/devjournal/`, each with a same-named demo folder beside it
+- When adding a new ideas post, also add it to: the list in `pages/ideas.html` (with correct `data-tag`) and the `posts` array in `pages/ideas/placeholder.html` (filename only, no path prefix)

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Build Journal - Curtis Wang</title>
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Inter:wght@100..900&display=swap">
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <div class="mobile-header" id="mobile-header">
+        <a href="../index.html" class="mobile-logo-link">
+            <img src="../assets/logo.png" alt="Curtis Wang" class="mobile-logo-img">
+        </a>
+        <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open navigation">
+            <span></span><span></span><span></span>
+        </button>
+    </div>
+    <div class="mobile-overlay" id="mobile-overlay"></div>
+
+    <nav class="navbar">
+        <div class="navbar-content">
+            <div class="portfolio-logo">
+                <a href="../index.html">
+                    <img src="../assets/logo.png" alt="Curtis Wang Logo">
+                </a>
+            </div>
+
+            <h2><a href="projects.html">Selected Work</a></h2>
+            <h2><a href="ideas.html">Think Journal</a></h2>
+            <h2><a href="devjournal.html" aria-current="page">Build Journal</a></h2>
+            <h2><a href="about.html">About</a></h2>
+        </div>
+        <div class="footer">
+            <p>&copy; 2027 Curtis Wang</p>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="header">
+            <h1>Build Journal</h1>
+        </div>
+
+        <div class="listing-intro">
+            <p>My product journal where I tinker with new forms and functions for exploratory learning.</p>
+            <div class="listing-filters" role="group" aria-label="Filter by category">
+                <button type="button" data-filter="All" aria-pressed="true">All</button>
+                <button type="button" data-filter="Microinteraction" aria-pressed="false">Microinteraction</button>
+                <button type="button" data-filter="UI" aria-pressed="false">UI</button>
+                <button type="button" data-filter="Gen Art" aria-pressed="false">Gen Art</button>
+            </div>
+        </div>
+
+        <!-- Newest first. data-tag must match a filter button above. -->
+        <div class="listing-entries journal-grid">
+            <a href="devjournal/blending-mode-sandbox.html" class="journal-card" data-tag="Microinteraction">
+                <img src="devjournal/blending-mode-sandbox/thumbnail.svg" alt="">
+                <div class="journal-card-info">
+                    <p class="listing-date">Dec 22, 2026</p>
+                    <h2>Blending Mode Sandbox</h2>
+                    <p>Drag three colored circles around and watch how eight blending modes mix them.</p>
+                    <div class="project-tag-container">
+                        <p class="project-tag">Microinteraction</p>
+                    </div>
+                </div>
+            </a>
+            <a href="devjournal/x-ray-mouse.html" class="journal-card" data-tag="Microinteraction">
+                <img src="devjournal/x-ray-mouse/thumbnail.jpg" alt="">
+                <div class="journal-card-info">
+                    <p class="listing-date">Mar 16, 2026</p>
+                    <h2>X-Ray Mouse</h2>
+                    <p>Move across the building to reveal an 80-pixel circular X-ray view.</p>
+                    <div class="project-tag-container">
+                        <p class="project-tag">Microinteraction</p>
+                    </div>
+                </div>
+            </a>
+            <a href="devjournal/corporate-logo-slingshot.html" class="journal-card" data-tag="Microinteraction">
+                <img src="devjournal/corporate-logo-slingshot/thumbnail.svg" alt="">
+                <div class="journal-card-info">
+                    <p class="listing-date">Dec 20, 2025</p>
+                    <h2>Corporate Logo Slingshot</h2>
+                    <p>Aim, charge, and launch a sphere through targets in a playful corporate-logo slingshot game.</p>
+                    <div class="project-tag-container">
+                        <p class="project-tag">Microinteraction</p>
+                    </div>
+                </div>
+            </a>
+            <a href="devjournal/dvd-logo.html" class="journal-card" data-tag="Microinteraction">
+                <img src="devjournal/dvd-logo/thumbnail.svg" alt="">
+                <div class="journal-card-info">
+                    <p class="listing-date">May 20, 2025</p>
+                    <h2>DVD Logo</h2>
+                    <p>A bouncing logo changes color on impact and keeps score when it hits a corner.</p>
+                    <div class="project-tag-container">
+                        <p class="project-tag">Microinteraction</p>
+                    </div>
+                </div>
+            </a>
+            <a href="devjournal/sierpinski-triangle.html" class="journal-card" data-tag="Gen Art">
+                <img src="devjournal/sierpinski-triangle/thumbnail.svg" alt="">
+                <div class="journal-card-info">
+                    <p class="listing-date">Mar 11, 2025</p>
+                    <h2>Sierpinski Triangle</h2>
+                    <p>An iridescent, interactive recursion of one of geometry’s most recognizable fractals.</p>
+                    <div class="project-tag-container">
+                        <p class="project-tag">Gen Art</p>
+                    </div>
+                </div>
+            </a>
+            <a href="devjournal/holy-noun-radar-graph.html" class="journal-card" data-tag="UI">
+                <img src="devjournal/holy-noun-radar-graph/thumbnail.svg" alt="">
+                <div class="journal-card-info">
+                    <p class="listing-date">Feb 7, 2024</p>
+                    <h2>Holy Noun Radar Graph</h2>
+                    <p>A left-and-right-click radar chart comparing the &quot;Holy&quot; words chosen by the team.</p>
+                    <div class="project-tag-container">
+                        <p class="project-tag">UI</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </main>
+    <script src="../scripts/listing-filter.js"></script>
+    <script src="../scripts/mobile-menu.js"></script>
+</body>
+
+</html>

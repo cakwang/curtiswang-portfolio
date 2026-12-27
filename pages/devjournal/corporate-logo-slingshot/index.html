@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Corporate Logo Slingshot — SSD</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="game-wrapper" tabindex="0" aria-label="Corporate Logo Slingshot game">
+        <div id="ui-container">
+            <div id="header">
+                <h1 id="main-title">SSD (Silly Sphere Deployment)</h1>
+                <div id="status">Target the Green Circle!</div>
+                <div id="instructions">Use the left & right arrow keys to aim. Then press, hold, and let go of the spacebar to launch! GLHF :)</div>
+            </div>
+            <div id="stats-box">
+                <div>Score: <span id="score">0</span>/20</div>
+                <div>Total Attempts: <span id="attempts">0</span></div>
+            </div>
+        </div>
+
+        <svg id="game-svg" viewBox="0 0 1261.52 1019.95">
+            <path id="collision-swoosh" d="M972.11,889.71c-360.88,15.5-649.59-59.98-787.26-170.87,57.01-82.49,220.3-121.59,220.3-121.59-68.33,3.97-178.78,39.42-246.02,98.75-40.27-39.72-62.02-83.2-62.02-128.16,0-184.38,362.5-270.83,362.5-270.83-180.21,10.42-554.09,165.01-437.5,403.12,17.05,34.83,44.86,65.45,79.97,92.12-2.68,22.61,1.27,46.87,13.81,72.6,48.9,100.26,206.84,139.59,337.47,151.95,154.17,14.58,290.62-26.1,290.62-26.1-271.45,11.7-481.15-54.76-552.29-145.08,114.22,54.19,260.19,83.31,378.33,92.01,207.32,15.28,402.08-47.92,402.08-47.92Z" fill="#0078b4"/>
+            <circle class="target" id="t1" cx="305.44" cy="148.92" r="35.42" fill="#e0e0e0"/>
+            <circle class="target" id="t2" cx="495.59" cy="62.02" r="49.56" fill="#e0e0e0"/>
+            <circle class="target" id="t3" cx="734.09" cy="70.4" r="70.4" fill="#e0e0e0"/>
+            <circle class="target" id="t4" cx="985.09" cy="200.52" r="80.77" fill="#e0e0e0"/>
+            <circle class="target" id="t5" cx="1125.71" cy="459.94" r="98.31" fill="#e0e0e0"/>
+            <circle class="target" id="t6" cx="1148.07" cy="765.71" r="113.46" fill="#e0e0e0"/>
+            <circle class="target" id="t7" cx="636.69" cy="540.75" r="184.37" fill="#e0e0e0"/>
+        </svg>
+
+        <canvas id="gameCanvas"></canvas>
+
+        <div id="launcher-ui">
+            <span class="label">POWER</span>
+            <div id="power-bar-container">
+                <div id="power-bar"></div>
+            </div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>

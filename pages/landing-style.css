@@ -9,87 +9,82 @@
     stroke-width: 18px;
 }
 
-body {
-    margin: 0;
-    padding: 0;
-    font-family: 'Instrument Serif', serif;
-    font-weight: 400;
-    height: 100vh;
-    overflow: hidden;
-}
-
+/* ===== HERO: one photo with the intro text and latest post on top ===== */
 .hero {
-    height: 100vh;
-    display: flex;
-    align-items: flex-start;
-    justify-content: flex-start;
-    background-image: url('../assets/bg.jpg');
-    background-size: cover;
-    background-position: center;
     position: relative;
+    min-height: 100vh;
+    overflow: hidden; /* crops the latest-post sheet at the bottom edge */
 }
 
-.typewriter-container {
-    padding: 120px 80px;
+/* The photo fills the whole frame and runs under the navbar, so the intro can show all of it before
+   the navbar slides in on top */
+.main-content {
+    margin-left: 0;
+    padding-left: var(--sidebar-width);
+    background: #222 url('../assets/bg.jpg') center / cover;
 }
 
-.static-text {
-    font-size: 56px;
-    margin-bottom: 12px;
-    color: white;
+@media (min-width: 769px) {
+    .navbar {
+        z-index: 1;
+    }
 }
 
+.hero-copy {
+    padding: 88px var(--gutter) 240px; /* bottom: room for the latest post */
+    container-type: inline-size; /* the typewriter is sized in cqw: % of this column */
+}
+
+/* The greeting (h1) and the sentence after it look the same */
+.hero .static-text {
+    font-family: var(--font-display);
+    font-size: 32px;
+    font-weight: 400; /* the lightest Space Mono has */
+    line-height: 1.5;
+    letter-spacing: normal;
+    color: #fff;
+}
+
+/* Up to 72px; narrower columns scale it so the longest word still fits. Phrases may take two lines. */
 .typewriter-wrapper {
-    display: inline-block;
-    margin-top: -24px;
+    min-height: 2lh;
+    font-family: var(--font-display);
+    font-size: min(11.2cqw, 72px);
+    line-height: normal;
+    color: #fff;
 }
 
-.typewriter-text {
-    font-size: 128px;
-    color: white;
-    line-height: 1;
+.typewriter-text,
+.typewriter-rest {
+    font-family: var(--font-display); /* repeated: style.css sets Inter on every element */
+    font-weight: 700;
+    letter-spacing: -0.03em;
 }
 
+.typewriter-rest {
+    visibility: hidden;
+}
+
+/* Takes no space in the line, so it can't split a word */
 .cursor {
-    display: inline-block;
-    width: 8px;
-    height: 150px;
-    background-color: white;
-    margin-left: 2px;
-    animation: blink 1s infinite;
-    font-family: 'Instrument Serif', serif;
-    font-size: 176px;
     position: relative;
-    top: 18px;
+    animation: blink 1s steps(1) infinite;
+}
+
+.cursor::after {
+    content: '';
+    position: absolute;
+    bottom: 0.08em;
+    left: 0.03em;
+    width: 0.07em;
+    height: 0.95em;
+    background-color: currentColor;
 }
 
 @keyframes blink {
-    0% {
-        opacity: 1;
-    }
-
-    49% {
-        opacity: 1;
-    }
-
     50% {
         opacity: 0;
     }
-
-    99% {
-        opacity: 0;
-    }
-
-    100% {
-        opacity: 1;
-    }
-}
-
-/* Override Inter from style.css's * rule for landing page text */
-.static-text,
-.typewriter-text,
-.cursor {
-    font-family: 'Instrument Serif', serif;
 }
 
 /* ===== INTRO ANIMATION ELEMENTS ===== */
@@ -103,7 +98,8 @@ body {
 }
 
 /* Full-screen flex wrapper centers the signature SVG */
-#intro-sig-wrapper {
+#intro-sig-wrapper,
+#intro-sig-light {
     position: fixed;
     inset: 0;
     z-index: 9001;
@@ -113,9 +109,15 @@ body {
     pointer-events: none;
 }
 
-#intro-sig-wrapper svg {
+#intro-sig-wrapper svg,
+#intro-sig-light svg {
     width: min(50vw, 480px);
     height: auto;
+}
+
+/* White copy of the signature, made by the script and shown only over the photo */
+#intro-sig-light .sig-path {
+    stroke: #fff;
 }
 
 /* Clips each static text line so it can peek down into view */
@@ -123,126 +125,147 @@ body {
     overflow: hidden;
 }
 
-/* ===== RECENT ENTRY CARD ===== */
+/* ===== LATEST POST ===== */
+/* A sheet peeking over the bottom edge; hover or keyboard focus straightens it and brings it into view */
 #recent-entry-card {
-    position: fixed;
-    bottom: -72px;
-    left: calc(50% - 360px);
-    width: 720px;
-    background: rgba(252, 252, 252, 0.93);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border: 1px solid rgba(230, 230, 230, 0.75);
-    border-radius: 6px;
-    padding: 22px 40px 18px;
+    /* The script in index.html measures and sets the first three */
+    --peek: 180px; /* how much shows at rest: down to the second line of the excerpt */
+    --scale: 1.2; /* size when raised; less where 1.2 would not fit */
+    --below-fold: 0px; /* how far the photo runs past the bottom of the window */
+    --lift: calc(var(--below-fold) + 48px);
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: min(640px, 100% - 2 * var(--gutter));
+    margin-left: calc(min(640px, 100% - 2 * var(--gutter)) / -2);
+    outline: none;
     text-decoration: none;
-    display: block;
-    cursor: pointer;
-    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.1);
-    will-change: transform, box-shadow;
-    overflow: hidden;
+    pointer-events: none; /* only the visible sheet and the strip below it react */
 }
 
-#recent-entry-card::after {
+.recent-entry-sheet {
+    position: relative;
+    padding: 24px 32px;
+    border: 1px solid var(--color-text);
+    background-color: var(--color-bg);
+    pointer-events: auto;
+    transform: translateY(calc(100% - var(--peek))) rotate(-2deg);
+    transform-origin: bottom;
+    transition: transform var(--transition);
+}
+
+/* Scrim: darkens toward the edge where the resting sheet is cut off, and clears when it rises */
+.recent-entry-sheet::after {
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(to bottom, transparent 0%, transparent 30%, rgba(0, 0, 0, 0.5) 100%);
-    pointer-events: none;
-    transition: opacity 0.25s ease-in;
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.05) calc(var(--peek) * 0.35),
+            rgba(0, 0, 0, 0.17) calc(var(--peek) * 0.7), rgba(0, 0, 0, 0.35) var(--peek));
+    transition: opacity var(--transition);
 }
 
-#recent-entry-card:hover::after {
+#recent-entry-card:hover .recent-entry-sheet::after,
+#recent-entry-card:focus-visible .recent-entry-sheet::after {
     opacity: 0;
-    transition: opacity 0.25s ease-out;
+}
+
+/* Fills the gap under the raised sheet, so it doesn't drop when the pointer is there */
+#recent-entry-card::after {
+    content: '';
+    position: absolute;
+    inset: auto -20px 0;
+    height: calc(var(--lift) + 8px);
+    pointer-events: auto;
+}
+
+#recent-entry-card:hover .recent-entry-sheet,
+#recent-entry-card:focus-visible .recent-entry-sheet {
+    transform: translateY(calc(-1 * var(--lift))) scale(var(--scale));
+}
+
+#recent-entry-card:focus-visible .recent-entry-sheet {
+    outline: 3px solid var(--color-accent);
 }
 
 .recent-entry-label {
-    font-family: 'Inter', sans-serif;
+    margin-bottom: 10px;
     font-size: 11px;
     font-weight: 600;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: #3c00ff;
-    margin-bottom: 10px;
+    color: var(--color-accent);
 }
 
 .recent-entry-title {
-    font-family: 'Instrument Serif', serif;
-    font-size: 36px;
-    font-weight: 400;
-    color: #333;
-    line-height: 1.2;
-    margin-bottom: 5px;
+    margin-bottom: 8px;
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--color-title);
+    letter-spacing: -0.05em;
 }
 
-#recent-entry-card .highlight {
+.recent-entry-title .highlight {
     background-color: #ffff9a;
     font-family: inherit;
     font-weight: inherit;
 }
 
 .recent-entry-date {
-    font-family: 'Inter', sans-serif;
+    margin-bottom: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--color-border);
     font-size: 13px;
-    color: #999;
-    margin-bottom: 12px;
-    padding-bottom: 12px;
-    border-bottom: 1px solid #e6e6e6;
+    color: var(--color-text-muted);
 }
 
 .recent-entry-excerpt {
-    font-family: 'Inter', sans-serif;
-    font-size: 15px;
-    line-height: 1.65;
-    color: #666;
     margin-bottom: 12px;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--color-text-muted);
 }
 
 .recent-entry-readmore {
-    font-family: 'Inter', sans-serif;
     font-size: 13px;
     font-weight: 500;
-    color: #3c00ff;
     text-align: right;
-    letter-spacing: 0.01em;
+    color: var(--color-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .recent-entry-sheet,
+    .recent-entry-sheet::after {
+        transition: none;
+    }
 }
 
 /* ===== MOBILE RESPONSIVE ===== */
 @media (max-width: 768px) {
-    .typewriter-container {
-        padding: 60px 24px 32px;
+    /* Here the photo runs under the mobile header instead */
+    .main-content {
+        margin-top: -54px;
+        padding: 54px 0 0;
     }
 
-    .static-text {
-        font-size: 30px;
-        margin-bottom: 8px;
+    .hero {
+        min-height: calc(100svh - 54px); /* minus the mobile header */
     }
 
-    .typewriter-text {
-        font-size: 60px;
-        line-height: 1;
+    .hero-copy {
+        padding-top: 48px;
     }
 
-    .cursor {
-        width: 5px;
-        height: 71px;
-        font-size: 94px;
-        top: 9px;
-    }
-
-    #recent-entry-card {
-        left: 16px;
-        right: 16px;
-        width: auto;
-        padding: 16px 20px 12px;
-    }
-
-    .recent-entry-title {
+    .hero .static-text {
         font-size: 24px;
     }
 
-    .recent-entry-excerpt {
-        font-size: 14px;
+    .recent-entry-sheet {
+        padding: 20px;
+    }
+
+    .recent-entry-title {
+        font-size: 19px;
     }
 }

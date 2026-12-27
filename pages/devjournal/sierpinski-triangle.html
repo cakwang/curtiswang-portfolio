@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sierpinski Triangle - Curtis Wang</title>
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Inter:wght@100..900&display=swap">
+    <link rel="stylesheet" href="../../style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <div class="mobile-header" id="mobile-header">
+        <a href="../../index.html" class="mobile-logo-link">
+            <img src="../../assets/logo.png" alt="Curtis Wang" class="mobile-logo-img">
+        </a>
+        <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open navigation">
+            <span></span><span></span><span></span>
+        </button>
+    </div>
+    <div class="mobile-overlay" id="mobile-overlay"></div>
+
+    <nav class="navbar">
+        <div class="navbar-content">
+            <div class="portfolio-logo">
+                <a href="../../index.html">
+                    <img src="../../assets/logo.png" alt="Curtis Wang Logo">
+                </a>
+            </div>
+            <h2><a href="../projects.html">Selected Work</a></h2>
+            <h2><a href="../ideas.html">Think Journal</a></h2>
+            <h2><a href="../devjournal.html" aria-current="true">Build Journal</a></h2>
+            <h2><a href="../about.html">About</a></h2>
+        </div>
+        <div class="footer">
+            <p>&copy; 2027 Curtis Wang</p>
+        </div>
+    </nav>
+    <main class="main-content">
+        <div class="header">
+            <h1>Sierpinski Triangle</h1>
+        </div>
+        <iframe class="journal-demo" src="sierpinski-triangle/index.html" title="Sierpinski Triangle demo"></iframe>
+        <div class="project-body">
+            <div class="project-meta-col">
+                <div class="project-meta-item">
+                    <div class="project-meta-value">Mar 11, 2025</div>
+                </div>
+                <div class="project-meta-item">
+                    <div class="project-tag-container">
+                        <p class="project-tag">Gen Art</p>
+                    </div>
+                </div>
+                <div class="project-meta-item project-meta-link">
+                    <a href="sierpinski-triangle/index.html" target="_blank" rel="noopener">Open full screen</a>
+                </div>
+                <div class="project-meta-item project-meta-link">
+                    <a href="../devjournal.html">&larr; Build Journal</a>
+                </div>
+            </div>
+            <div class="project-sections-col">
+                <p>This three-dimensional Sierpinski triangle rotates with the pointer, responds to zoom, and shifts through an iridescent blue-purple gradient.</p>
+                <p>A barrel-roll control sends the fractal through a complete 360-degree turn.</p>
+            </div>
+        </div>
+    </main>
+    <script src="../../scripts/mobile-menu.js"></script>
+</body>
+
+</html>

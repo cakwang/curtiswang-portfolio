@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
+<g style="isolation:isolate">
+<rect width="400" height="300" fill="#000"/>
+<circle cx="200" cy="108" r="78" fill="#f00" style="mix-blend-mode:screen"/><circle cx="154" cy="186" r="78" fill="#0f0" style="mix-blend-mode:screen"/><circle cx="246" cy="186" r="78" fill="#00f" style="mix-blend-mode:screen"/>
+</g></svg>

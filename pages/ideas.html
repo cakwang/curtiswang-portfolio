@@ -4,9 +4,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ideas - Curtis Wang</title>
+    <title>Think Journal - Curtis Wang</title>
     <link rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@100..900&display=swap">
+        href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Inter:wght@100..900&display=swap">
     <link rel="stylesheet" href="../style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
@@ -29,109 +29,216 @@
                     <img src="../assets/logo.png" alt="Curtis Wang Logo">
                 </a>
             </div>
+            <h2><a href="projects.html">Selected Work</a></h2>
+            <h2><a href="ideas.html" aria-current="page">Think Journal</a></h2>
+            <h2><a href="devjournal.html">Build Journal</a></h2>
             <h2><a href="about.html">About</a></h2>
-            <h2><a href="ideas.html">Ideas</a></h2>
-            <h2><a href="projects.html">Projects</a></h2>
         </div>
         <div class="footer">
-            <p>&copy; 2026 Curtis Wang</p>
+            <p>&copy; 2027 Curtis Wang</p>
         </div>
     </nav>
 
-    <main class="main-content ideas-page-wrapper">
+    <main class="main-content">
         <div class="header">
-            <h1>Ideas</h1>
+            <h1>Think Journal</h1>
         </div>
-        <div class="ideas-layout">
-            <div class="ideas-toc">
-                <div class="ideas-filter">
-                    <span class="ideas-filter-tag" data-tag="Learning">Learning</span>
-                    <span class="ideas-filter-tag" data-tag="Design">Design</span>
-                    <span class="ideas-filter-tag" data-tag="Technology">Technology</span>
-                    <span class="ideas-filter-tag" data-tag="Business">Business</span>
-                    <span class="ideas-filter-tag" data-tag="General">General</span>
-                    <div class="ideas-filter-controls">
-                        <span id="filter-all" class="ideas-filter-control">All</span>
-                        <span class="ideas-filter-sep">|</span>
-                        <span id="filter-none" class="ideas-filter-control">None</span>
-                    </div>
-                </div>
-                <ul>
-                    <li data-tag="Technology"><a href="ideas/2026-05-15_learningtocode.html" target="ideas-frame">Would
-                            you teach your child to code?</a></li>
-                    <li data-tag="Technology"><a href="ideas/2025-12-03_gemini3.html" target="ideas-frame">Gemini
-                            3.0</a></li>
-                    <li data-tag="Business"><a href="ideas/2025-10-30_strategy.html" target="ideas-frame">The Lego
-                            Movie: An example of what strategy is</a></li>
-                    <li data-tag="Business"><a href="ideas/2025-08-06_deltas.html" target="ideas-frame">Mental model:
-                            Economic vs. Accounting Deltas</a></li>
-                    <li data-tag="Business"><a href="ideas/2025-06-24_chargingbythehour.html"
-                            target="ideas-frame">Charging by the hour punishes you for being an expert</a></li>
-                    <li data-tag="Business"><a href="ideas/2024-11-10_scurve.html" target="ideas-frame">Mental Model:
-                            The S-Curve</a></li>
-                    <li data-tag="Business"><a href="ideas/2024-07-24_focus.html" target="ideas-frame">Focus Enables Speed
-                            Enables Efficiency</a></li>
-                    <li data-tag="Design Learning Technology"><a href="ideas/2024-03-14_photoshop.html"
-                            target="ideas-frame">How to approach learning Photoshop as a newbie</a></li>
-                    <li data-tag="Business"><a href="ideas/2024-02-19_2x2.html" target="ideas-frame">Mental Model: The
-                            2x2 matrix</a></li>
-                    <li data-tag="Business"><a href="ideas/2024-02-12_tell.html" target="ideas-frame">Don't just tell
-                            clients what you do</a></li>
-                    <li data-tag="General"><a href="ideas/2024-01-29_conversely.html" target="ideas-frame">Why I say
-                            "conversely" a lot</a></li>
-                    <li data-tag="Learning Business"><a href="ideas/2024-01-09_title.html" target="ideas-frame">Should
-                            we keep the "Instructional Designer" title?</a></li>
-                    <li data-tag="Business"><a href="ideas/2023-12-26_selling.html" target="ideas-frame">Sell without
-                            being salesy</a></li>
-                    <li data-tag="Learning Technology"><a href="ideas/2012-01-20_digitalnatives.html"
-                            target="ideas-frame">Reflection on "Digital Natives, Digital Immigrants"</a></li>
-                </ul>
+
+        <div class="listing-intro">
+            <p>Informal notes and mental models on learning, design, technology, and business.</p>
+            <div class="listing-filters" role="group" aria-label="Filter by category">
+                <button type="button" data-filter="All" aria-pressed="true">All</button>
+                <button type="button" data-filter="Learning" aria-pressed="false">Learning</button>
+                <button type="button" data-filter="Design" aria-pressed="false">Design</button>
+                <button type="button" data-filter="Technology" aria-pressed="false">Technology</button>
+                <button type="button" data-filter="Business" aria-pressed="false">Business</button>
+                <button type="button" data-filter="General" aria-pressed="false">General</button>
             </div>
+        </div>
+
+        <!-- Newest first. data-tag must match filter buttons above; separate several with "|". -->
+        <div class="ideas-layout">
+            <ul class="listing-entries ideas-list" id="ideas-list">
+                <li data-tag="Technology">
+                    <a href="ideas/2026-05-15_learningtocode.html" target="ideas-frame">
+                        <p class="listing-date">May 15, 2026</p>
+                        <h2>Would you teach your child to code?</h2>
+                        <div class="project-tag-container">
+                            <p class="project-tag">Technology</p>
+                        </div>
+                    </a>
+                </li>
+                <li data-tag="Technology">
+                    <a href="ideas/2025-12-03_gemini3.html" target="ideas-frame">
+                        <p class="listing-date">Dec 3, 2025</p>
+                        <h2>Gemini 3.0</h2>
+                        <div class="project-tag-container">
+                            <p class="project-tag">Technology</p>
+                        </div>
+                    </a>
+                </li>
+                <li data-tag="Business">
+                    <a href="ideas/2025-10-30_strategy.html" target="ideas-frame">
+                        <p class="listing-date">Oct 30, 2025</p>
+                        <h2>The Lego Movie: An example of what strategy is</h2>
+                        <div class="project-tag-container">
+                            <p class="project-tag">Business</p>
+                        </div>
+                    </a>
+                </li>
+                <li data-tag="Business">
+                    <a href="ideas/2025-08-06_deltas.html" target="ideas-frame">
+                        <p class="listing-date">Aug 6, 2025</p>
+                        <h2>Mental model: Economic vs. Accounting Deltas</h2>
+                        <div class="project-tag-container">
+                            <p class="project-tag">Business</p>
+                        </div>
+                    </a>
+                </li>
+                <li data-tag="Business">
+                    <a href="ideas/2025-06-24_chargingbythehour.html" target="ideas-frame">
+                        <p class="listing-date">Jun 24, 2025</p>
+                        <h2>Charging by the hour punishes you for being an expert</h2>
+                        <div class="project-tag-container">
+                            <p class="project-tag">Business</p>
+                        </div>
+                    </a>
+                </li>
+                <li data-tag="Business">
+                    <a href="ideas/2024-11-10_scurve.html" target="ideas-frame">
+                        <p class="listing-date">Nov 10, 2024</p>
+                        <h2>Mental Model: The S-Curve</h2>
+                        <div class="project-tag-container">
+                            <p class="project-tag">Business</p>
+                        </div>
+                    </a>
+                </li>
+                <li data-tag="Business">
+                    <a href="ideas/2024-07-24_focus.html" target="ideas-frame">
+                        <p class="listing-date">Jul 24, 2024</p>
+                        <h2>Focus Enables Speed Enables Efficiency</h2>
+                        <div class="project-tag-container">
+                            <p class="project-tag">Business</p>
+                        </div>
+                    </a>
+                </li>
+                <li data-tag="Design|Learning|Technology">
+                    <a href="ideas/2024-03-14_photoshop.html" target="ideas-frame">
+                        <p class="listing-date">Mar 14, 2024</p>
+                        <h2>How to approach learning Photoshop as a newbie</h2>
+                        <div class="project-tag-container">
+                            <p class="project-tag">Design</p>
+                            <p class="project-tag">Learning</p>
+                            <p class="project-tag">Technology</p>
+                        </div>
+                    </a>
+                </li>
+                <li data-tag="Business">
+                    <a href="ideas/2024-02-19_2x2.html" target="ideas-frame">
+                        <p class="listing-date">Feb 19, 2024</p>
+                        <h2>Mental Model: The 2x2 matrix</h2>
+                        <div class="project-tag-container">
+                            <p class="project-tag">Business</p>
+                        </div>
+                    </a>
+                </li>
+                <li data-tag="Business">
+                    <a href="ideas/2024-02-12_tell.html" target="ideas-frame">
+                        <p class="listing-date">Feb 12, 2024</p>
+                        <h2>Don't just tell clients what you do</h2>
+                        <div class="project-tag-container">
+                            <p class="project-tag">Business</p>
+                        </div>
+                    </a>
+                </li>
+                <li data-tag="General">
+                    <a href="ideas/2024-01-29_conversely.html" target="ideas-frame">
+                        <p class="listing-date">Jan 29, 2024</p>
+                        <h2>Why I say "conversely" a lot</h2>
+                        <div class="project-tag-container">
+                            <p class="project-tag">General</p>
+                        </div>
+                    </a>
+                </li>
+                <li data-tag="Learning|Business">
+                    <a href="ideas/2024-01-09_title.html" target="ideas-frame">
+                        <p class="listing-date">Jan 9, 2024</p>
+                        <h2>Should we keep the "Instructional Designer" title?</h2>
+                        <div class="project-tag-container">
+                            <p class="project-tag">Learning</p>
+                            <p class="project-tag">Business</p>
+                        </div>
+                    </a>
+                </li>
+                <li data-tag="Business">
+                    <a href="ideas/2023-12-26_selling.html" target="ideas-frame">
+                        <p class="listing-date">Dec 26, 2023</p>
+                        <h2>Sell without being salesy</h2>
+                        <div class="project-tag-container">
+                            <p class="project-tag">Business</p>
+                        </div>
+                    </a>
+                </li>
+                <li data-tag="Learning|Technology">
+                    <a href="ideas/2012-01-20_digitalnatives.html" target="ideas-frame">
+                        <p class="listing-date">Jan 20, 2012</p>
+                        <h2>Reflection on "Digital Natives, Digital Immigrants"</h2>
+                        <div class="project-tag-container">
+                            <p class="project-tag">Learning</p>
+                            <p class="project-tag">Technology</p>
+                        </div>
+                    </a>
+                </li>
+            </ul>
             <div class="ideas-viewer">
+                <a class="ideas-back" href="#ideas-list">&uarr; Back to list</a>
                 <iframe name="ideas-frame" title="Idea Viewer" src="ideas/placeholder.html"></iframe>
             </div>
         </div>
     </main>
 
+    <script src="../scripts/listing-filter.js"></script>
     <script src="../scripts/mobile-menu.js"></script>
     <script>
+        const layout = document.querySelector('.ideas-layout');
+        const viewer = document.querySelector('.ideas-viewer');
+        const links = document.querySelectorAll('.ideas-list a');
+        const isMobile = window.matchMedia('(max-width: 768px)');
+        const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+
+        // Mark the open entry in the list and give the reader its full height
+        function markOpen(path) {
+            links.forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === path));
+            viewer.classList.add('is-open');
+        }
+
+        // Bring the reader fully into view, without moving a list that is already scrolled past the intro
+        function showReader() {
+            if (isMobile.matches) viewer.scrollIntoView({ behavior });
+            else if (layout.getBoundingClientRect().top > 0) layout.scrollIntoView({ behavior });
+        }
+
+        links.forEach(a => a.addEventListener('click', event => {
+            if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+            markOpen(a.getAttribute('href'));
+            showReader();
+        }));
+
+        // The placeholder's random button reports which post it opened
+        window.addEventListener('message', event => {
+            const path = 'ideas/' + event.data.ideasOpen;
+            if (![...links].some(a => a.getAttribute('href') === path)) return;
+            markOpen(path);
+            showReader();
+        });
+
+        // Set by the latest-post row on the home page
         const pending = sessionStorage.getItem('ideas-load');
         if (pending) {
             sessionStorage.removeItem('ideas-load');
-            document.querySelector('iframe[name="ideas-frame"]').src = pending;
-        }
-
-        const filterTags = document.querySelectorAll('.ideas-filter-tag');
-        const tocItems = document.querySelectorAll('.ideas-toc li');
-
-        filterTags.forEach(tag => {
-            tag.addEventListener('click', () => {
-                tag.classList.toggle('inactive');
-                applyFilter();
-            });
-        });
-
-        document.getElementById('filter-all').addEventListener('click', () => {
-            filterTags.forEach(t => t.classList.remove('inactive'));
-            applyFilter();
-        });
-
-        document.getElementById('filter-none').addEventListener('click', () => {
-            filterTags.forEach(t => t.classList.add('inactive'));
-            applyFilter();
-        });
-
-        function applyFilter() {
-            const active = [...filterTags]
-                .filter(t => !t.classList.contains('inactive'))
-                .map(t => t.dataset.tag);
-
-            tocItems.forEach(li => {
-                const itemTags = li.dataset.tag.split(' ');
-                li.classList.toggle('hidden', !itemTags.some(t => active.includes(t)));
-            });
-
-
+            viewer.querySelector('iframe').src = pending;
+            markOpen(pending);
+            if (isMobile.matches) viewer.scrollIntoView();
         }
     </script>
 </body>
